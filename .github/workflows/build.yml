@@ -3,29 +3,38 @@ name: Build Qurama Jome Masjidi APK
 on:
 workflow_dispatch:
 push:
-branches: [ main ]
+branches:
+- main
 
 jobs:
 build:
 runs-on: ubuntu-latest
-steps:
-- uses: actions/checkout@v4
 
-  - uses: actions/setup-java@v4
+steps:
+  - name: Checkout
+    uses: actions/checkout@v4
+
+  - name: Setup Java
+    uses: actions/setup-java@v4
     with:
       distribution: temurin
       java-version: '17'
 
-  - name: Extract ZIP
-    run: |
-      unzip -o qurama-jome-masjidi-apk-ready.zip -d extracted
+  - name: Extract project
+    run: unzip -o qurama-jome-masjidi-apk-ready.zip
+
+  - name: Setup Gradle
+    uses: gradle/actions/setup-gradle@v4
+    with:
+      gradle-version: '8.9'
 
   - name: Build APK
     run: |
-      cd extracted/qurama-jome-masjidi
+      cd qurama-jome-masjidi
       gradle assembleDebug
 
-  - uses: actions/upload-artifact@v4
+  - name: Upload APK
+    uses: actions/upload-artifact@v4
     with:
       name: Qurama-Jome-Masjidi-APK
-      path: extracted/qurama-jome-masjidi/app/build/outputs/apk/debug/app-debug.apk
+      path: qurama-jome-masjidi/app/build/outputs/apk/debug/app-debug.apk
